@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testing Practices & Workshop Expectations - Analysis Report</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8f9fa;
+            color: #1a1a2e;
+            line-height: 1.6;
+            padding: 2rem;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+        }
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #1a1a2e;
+        }
+        .subtitle {
+            color: #6c757d;
+            font-size: 1rem;
+        }
+        .lang-toggle {
+            display: flex;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+            margin-left: 1rem;
+        }
+        .lang-toggle button {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #6c757d;
+            transition: all 0.2s;
+        }
+        .lang-toggle button.active {
+            background: #4361ee;
+            color: white;
+        }
+        .lang-toggle button:hover:not(.active) {
+            background: #f0f4ff;
+        }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .stat-card .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4361ee;
+        }
+        .stat-card .label {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .section h2 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: #1a1a2e;
+            border-bottom: 2px solid #4361ee;
+            padding-bottom: 0.5rem;
+        }
+        .section h3 {
+            font-size: 1.1rem;
+            margin: 1.5rem 0 0.75rem;
+            color: #333;
+        }
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin: 0 auto;
+        }
+        .chart-container.bar {
+            max-width: 100%;
+        }
+        .chart-label {
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+        .insight-box {
+            background: #f0f4ff;
+            border-left: 4px solid #4361ee;
+            padding: 1rem 1.25rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9rem;
+        }
+        .insight-box.warning {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+        }
+        .insight-box.success {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+        }
+        .quote-box {
+            background: #fafafa;
+            border-left: 3px solid #9e9e9e;
+            padding: 0.75rem 1rem;
+            margin: 0.75rem 0;
+            font-style: italic;
+            font-size: 0.9rem;
+            color: #555;
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 0.25rem;
+        }
+        .badge-newcomer { background: #e3f2fd; color: #1565c0; }
+        .badge-mid { background: #f3e5f5; color: #7b1fa2; }
+        .badge-veteran { background: #e8f5e9; color: #2e7d32; }
+        .recommendations {
+            counter-reset: rec;
+        }
+        .rec-item {
+            padding: 1rem;
+            margin: 0.75rem 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            position: relative;
+            padding-left: 3.5rem;
+        }
+        .rec-item::before {
+            counter-increment: rec;
+            content: counter(rec);
+            position: absolute;
+            left: 1rem;
+            top: 1rem;
+            width: 2rem;
+            height: 2rem;
+            background: #4361ee;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        .rec-item strong { color: #1a1a2e; }
+        .rec-item .target {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+        }
+        .footer {
+            text-align: center;
+            color: #9e9e9e;
+            font-size: 0.8rem;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+        @media (max-width: 768px) {
+            body { padding: 1rem; }
+            .chart-grid { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            header { flex-direction: column; gap: 1rem; }
+            .lang-toggle { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>Testing Practices & Workshop Expectations</h1>
+                <p class="subtitle" data-i18n="subtitle"></p>
+            </div>
+            <div class="lang-toggle">
+                <button id="btn-fr" class="active" onclick="setLang('fr')">FR</button>
+                <button id="btn-en" onclick="setLang('en')">EN</button>
+            </div>
+        </header>
+
+        <!-- KPI Cards -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="number">28</div>
+                <div class="label" data-i18n="kpi_respondents"></div>
+            </div>
+            <div class="stat-card">
+                <div class="number">46%</div>
+                <div class="label" data-i18n="kpi_flaky"></div>
+            </div>
+            <div class="stat-card">
+                <div class="number">61%</div>
+                <div class="label" data-i18n="kpi_skills"></div>
+            </div>
+            <div class="stat-card">
+                <div class="number">3.3/5</div>
+                <div class="label" data-i18n="kpi_autonomy"></div>
+            </div>
+        </div>
+
+        <!-- Section 1: Team composition -->
+        <div class="section">
+            <h2 data-i18n="s1_title"></h2>
+            <div class="chart-grid">
+                <div>
+                    <div class="chart-label" data-i18n="s1_chart1_label"></div>
+                    <div class="chart-container">
+                        <canvas id="tenureChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <div class="chart-label" data-i18n="s1_chart2_label"></div>
+                    <div class="chart-container">
+                        <canvas id="appsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="insight-box" data-i18n="s1_insight"></div>
+        </div>
+
+        <!-- Section 2: Unit testing habits -->
+        <div class="section">
+            <h2 data-i18n="s2_title"></h2>
+            <div class="chart-grid">
+                <div>
+                    <div class="chart-label" data-i18n="s2_chart1_label"></div>
+                    <div class="chart-container">
+                        <canvas id="unitTestFreqChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <div class="chart-label" data-i18n="s2_chart2_label"></div>
+                    <div class="chart-container bar">
+                        <canvas id="unitTestBlockersChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="insight-box success" data-i18n="s2_insight"></div>
+        </div>
+
+        <!-- Section 3: E2E Comfort -->
+        <div class="section">
+            <h2 data-i18n="s3_title"></h2>
+            <div class="chart-container bar" style="max-width: 100%; height: 400px;">
+                <canvas id="e2eComfortChart"></canvas>
+            </div>
+            <div class="insight-box warning" data-i18n="s3_insight"></div>
+        </div>
+
+        <!-- Section 4: Blockers -->
+        <div class="section">
+            <h2 data-i18n="s4_title"></h2>
+            <div class="chart-grid">
+                <div>
+                    <div class="chart-label" data-i18n="s4_chart1_label"></div>
+                    <div class="chart-container bar" style="max-width: 100%;">
+                        <canvas id="e2eBlockersChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <div class="chart-label" data-i18n="s4_chart2_label"></div>
+                    <div class="chart-container bar" style="max-width: 100%;">
+                        <canvas id="blockersBySeniorityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="insight-box" data-i18n="s4_insight"></div>
+        </div>
+
+        <!-- Section 5: Flaky Tests -->
+        <div class="section">
+            <h2 data-i18n="s5_title"></h2>
+            <div class="chart-grid">
+                <div>
+                    <div class="chart-label" data-i18n="s5_chart1_label"></div>
+                    <div class="chart-container">
+                        <canvas id="flakyFreqChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <div class="chart-label" data-i18n="s5_chart2_label"></div>
+                    <div class="chart-container">
+                        <canvas id="flakyReactionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="insight-box warning" data-i18n="s5_insight"></div>
+            <h3 data-i18n="s5_causes_title"></h3>
+            <div class="chart-container bar" style="max-width: 100%; margin-top: 1rem;">
+                <canvas id="flakyCausesChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Section 6: Relationship with QA -->
+        <div class="section">
+            <h2 data-i18n="s6_title"></h2>
+            <div class="chart-grid">
+                <div>
+                    <div class="chart-label" data-i18n="s6_chart1_label"></div>
+                    <div class="chart-container">
+                        <canvas id="qaPerceptionChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <div class="chart-label" data-i18n="s6_chart2_label"></div>
+                    <div class="chart-container bar" style="max-width: 100%;">
+                        <canvas id="qaInteractionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="insight-box success" data-i18n="s6_insight"></div>
+            <h3 data-i18n="s6_quotes_title"></h3>
+            <div class="quote-box">"excellent ! Very helpful, available, and competent."</div>
+            <div class="quote-box">"Parfaite. Équipe sympa, disponible, dans la collaboration."</div>
+            <div class="quote-box">"They're a bit in the shadow, but helpful when needed. I think I should solicitate them more often."</div>
+            <div class="quote-box">"not enough vision on what you guys actually do"</div>
+        </div>
+
+        <!-- Section 7: Who should write E2E -->
+        <div class="section">
+            <h2 data-i18n="s7_title"></h2>
+            <div class="chart-grid">
+                <div>
+                    <div class="chart-label" data-i18n="s7_chart1_label"></div>
+                    <div class="chart-container">
+                        <canvas id="responsibilityChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <div class="chart-label" data-i18n="s7_chart2_label"></div>
+                    <div class="chart-container bar" style="max-width: 100%;">
+                        <canvas id="autonomyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="insight-box" data-i18n="s7_insight"></div>
+        </div>
+
+        <!-- Section 8: Claude Code & QA Skills -->
+        <div class="section">
+            <h2 data-i18n="s8_title"></h2>
+            <div class="chart-grid">
+                <div>
+                    <div class="chart-label" data-i18n="s8_chart1_label"></div>
+                    <div class="chart-container">
+                        <canvas id="claudeSkillsChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <div class="chart-label" data-i18n="s8_chart2_label"></div>
+                    <div class="chart-container bar" style="max-width: 100%;">
+                        <canvas id="workshopFormatChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="insight-box warning" data-i18n="s8_insight"></div>
+        </div>
+
+        <!-- Section 9: Suggestions -->
+        <div class="section">
+            <h2 data-i18n="s9_title"></h2>
+            <div class="recommendations" id="rec-suggestions"></div>
+        </div>
+
+        <div class="footer" data-i18n="footer"></div>
+    </div>
+
+    <script>
+        // ===== I18N DICTIONARIES =====
+        const i18n = {
+            fr: {
+                subtitle: "Analyse du questionnaire — Équipe technique Naboo — Juin 2026",
+                kpi_respondents: "Répondants",
+                kpi_flaky: "Rencontrent des tests flaky chaque semaine",
+                kpi_skills: "N'utilisent pas les skills QA Claude Code",
+                kpi_autonomy: "Autonomie moyenne E2E (auto-évaluation)",
+                s1_title: "1. Composition de l'équipe",
+                s1_chart1_label: "Ancienneté sur le projet",
+                s1_chart2_label: "Applications principales",
+                s1_insight: "<strong>57% de l'équipe a moins de 6 mois sur le projet.</strong> C'est une équipe en forte croissance, ce qui rend le transfert de connaissances et l'onboarding critiques.",
+                s2_title: "2. Pratiques de tests unitaires",
+                s2_chart1_label: "Fréquence d'écriture de tests unitaires",
+                s2_chart2_label: "Freins aux tests unitaires",
+                s2_insight: "<strong>Bonne nouvelle :</strong> 82% de l'équipe écrit des tests unitaires « souvent » ou « systématiquement ». La culture du test unitaire est bien installée.",
+                s3_title: "3. Niveau de confort avec le stack E2E",
+                s3_insight: "<strong>Points critiques :</strong> Factories, Fixtures et ADR-015 sont les zones les moins maîtrisées (38%+ « pas confortable »). Ce sont les abstractions spécifiques au projet — là où le workshop doit concentrer ses efforts.",
+                s4_title: "4. Ce qui bloque l'écriture de tests E2E",
+                s4_chart1_label: "Blockers principaux",
+                s4_chart2_label: "Blockers par ancienneté",
+                s4_insight: "Les <span class=\"badge badge-newcomer\">Nouveaux</span> sont bloqués par l'architecture (POMs, factories) et l'env local. Les <span class=\"badge badge-mid\">Mid-tenure</span> par le manque de temps et les priorités. Les <span class=\"badge badge-veteran\">Vétérans</span> par le côté « unfun » et la complexité.",
+                s5_title: "5. Tests Flaky — Un problème culturel",
+                s5_chart1_label: "Fréquence de rencontre de tests flaky",
+                s5_chart2_label: "Réaction face à un test flaky",
+                s5_insight: "<strong>Alerte :</strong> 57% de l'équipe reporte les flaky tests à la QA sans tenter de les corriger. Seulement 11% essaient de comprendre et fixer. L'équipe a développé une « impuissance apprise » face au flakiness.",
+                s5_causes_title: "Causes perçues du flakiness",
+                s6_title: "6. Relation avec l'équipe QA",
+                s6_chart1_label: "Perception de l'équipe QA",
+                s6_chart2_label: "Moment d'interaction avec la QA",
+                s6_insight: "La QA est très bien perçue (68% positif/très positif). Mais <strong>les devs qui interagissent avec la QA AVANT le dev</strong> sont les plus satisfaits et les plus autonomes.",
+                s6_quotes_title: "Verbatims marquants",
+                s7_title: "7. Qui devrait écrire les tests E2E ?",
+                s7_chart1_label: "Responsabilité des tests E2E",
+                s7_chart2_label: "Autonomie auto-évaluée (1-5) par ancienneté",
+                s7_insight: "<strong>Consensus clair :</strong> 68% pensent que les devs doivent écrire les E2E (avec support QA). Mais l'autonomie moyenne est de 3.3/5 — il y a un gap entre la volonté et la capacité.",
+                s8_title: "8. Claude Code & Skills QA",
+                s8_chart1_label: "Connaissance des skills QA",
+                s8_chart2_label: "Format de workshop préféré",
+                s8_insight: "<strong>Quick win :</strong> 61% de l'équipe ne connaît pas ou n'utilise pas les skills QA. Une démo de 5 minutes pendant le workshop + un message Slack épinglé aurait un impact immédiat.",
+                s9_title: "9. Suggestions",
+                footer: "Rapport généré le 29 juin 2026 — Données collectées du 23 au 29 juin 2026 — 28 répondants",
+            },
+            en: {
+                subtitle: "Survey Analysis — Naboo Technical Team — June 2026",
+                kpi_respondents: "Respondents",
+                kpi_flaky: "Encounter flaky tests every week",
+                kpi_skills: "Don't use QA Claude Code skills",
+                kpi_autonomy: "Average E2E autonomy (self-assessed)",
+                s1_title: "1. Team Composition",
+                s1_chart1_label: "Tenure on the project",
+                s1_chart2_label: "Primary applications",
+                s1_insight: "<strong>57% of the team has been on the project less than 6 months.</strong> This is a fast-growing team, making knowledge transfer and onboarding critical.",
+                s2_title: "2. Unit Testing Habits",
+                s2_chart1_label: "Unit test writing frequency",
+                s2_chart2_label: "Barriers to unit testing",
+                s2_insight: "<strong>Good news:</strong> 82% of the team writes unit tests \"often\" or \"systematically\". The unit testing culture is well-established.",
+                s3_title: "3. E2E Stack Comfort Level",
+                s3_insight: "<strong>Critical gaps:</strong> Factories, Fixtures, and ADR-015 are the least mastered areas (38%+ \"not comfortable\"). These are project-specific abstractions — where the workshop must focus.",
+                s4_title: "4. What Blocks E2E Test Writing",
+                s4_chart1_label: "Main blockers",
+                s4_chart2_label: "Blockers by seniority",
+                s4_insight: "<span class=\"badge badge-newcomer\">Newcomers</span> are blocked by architecture (POMs, factories) and local env. <span class=\"badge badge-mid\">Mid-tenure</span> by lack of time and priorities. <span class=\"badge badge-veteran\">Veterans</span> by the \"unfun\" aspect and complexity.",
+                s5_title: "5. Flaky Tests — A Cultural Problem",
+                s5_chart1_label: "Frequency of encountering flaky tests",
+                s5_chart2_label: "Reaction to a flaky test",
+                s5_insight: "<strong>Alert:</strong> 57% of the team reports flaky tests to QA without trying to fix them. Only 11% attempt to understand and fix. The team has developed \"learned helplessness\" around flakiness.",
+                s5_causes_title: "Perceived causes of flakiness",
+                s6_title: "6. Relationship with QA Team",
+                s6_chart1_label: "Perception of the QA team",
+                s6_chart2_label: "When devs interact with QA",
+                s6_insight: "QA is very well perceived (68% positive/very positive). But <strong>devs who interact with QA BEFORE development</strong> are the most satisfied and autonomous.",
+                s6_quotes_title: "Notable quotes",
+                s7_title: "7. Who Should Write E2E Tests?",
+                s7_chart1_label: "E2E test responsibility",
+                s7_chart2_label: "Self-assessed autonomy (1-5) by seniority",
+                s7_insight: "<strong>Clear consensus:</strong> 68% think devs should write E2E tests (with QA support). But average autonomy is 3.3/5 — there's a gap between willingness and capability.",
+                s8_title: "8. Claude Code & QA Skills",
+                s8_chart1_label: "QA skills awareness",
+                s8_chart2_label: "Preferred workshop format",
+                s8_insight: "<strong>Quick win:</strong> 61% of the team doesn't know or use QA skills. A 5-minute demo during the workshop + a pinned Slack message would have immediate impact.",
+                s9_title: "9. Suggestions",
+                footer: "Report generated June 29, 2026 — Data collected June 23–29, 2026 — 28 respondents",
+            }
+        };
+
+        // ===== RECOMMENDATIONS I18N =====
+        const recommendations = {
+            fr: {
+                suggestions: [
+                    { text: "<strong>Promouvoir les skills QA Claude Code</strong> — 61% ne les connaissent pas. Démo de 5 min au workshop + message Slack épinglé.", target: "Workshop + async" },
+                    { text: "<strong>Créer un guide de décision : « Quand E2E vs unit vs integration »</strong> — 3+ devs l'ont demandé explicitement, c'est le #1 gap de clarté.", target: "En dehors du workshop" },
+                    { text: "<strong>Pair-debugging de tests flaky avec les devs</strong> — Enseigner le diagnostic plutôt que juste réparer. 46% rencontrent des flaky chaque semaine.", target: "Continu" },
+                    { text: "<strong>Expliquer Factories + Fixtures + POMs en profondeur</strong> — Zones les moins comprises du stack E2E (38%+ inconfortables).", target: "Workshop" },
+                    { text: "<strong>Live debugging d'un test en échec</strong> — « Comment debugger quand ça casse » est un des top blockers.", target: "Workshop" },
+                    { text: "<strong>Session hebdo « Flaky Hunt »</strong> — Pairing pour adresser la culture du « re-run until green ».", target: "À discuter" },
+                ]
+            },
+            en: {
+                suggestions: [
+                    { text: "<strong>Promote QA Claude Code skills</strong> — 61% don't know them. 5-min demo at workshop + pinned Slack message.", target: "Workshop + async" },
+                    { text: "<strong>Create a decision guide: \"When E2E vs unit vs integration\"</strong> — 3+ devs explicitly asked for this, it's the #1 clarity gap.", target: "Outside the workshop" },
+                    { text: "<strong>Pair-debug flaky tests with devs</strong> — Teach diagnosis rather than just fixing. 46% encounter flakiness weekly.", target: "Ongoing" },
+                    { text: "<strong>Explain Factories + Fixtures + POMs in depth</strong> — Least understood parts of the E2E stack (38%+ uncomfortable).", target: "Workshop" },
+                    { text: "<strong>Live debugging of a failing test</strong> — \"How to debug when it breaks\" is a top blocker.", target: "Workshop" },
+                    { text: "<strong>Weekly \"Flaky Hunt\" session</strong> — Pairing to address the \"re-run until green\" culture.", target: "To discuss" },
+                ]
+            }
+        };
+
+        // ===== CHART LABELS I18N =====
+        const chartLabels = {
+            fr: {
+                tenure: ['< 3 mois', '3-6 mois', '6 mois - 1 an', '1-2 ans', '> 2 ans'],
+                apps: ['Backoffice', 'API (NestJS)', 'App (frontend)', 'MICE', 'App-host', 'Marketplace', 'App-event', 'Naia', 'AI Organizer', 'Strapi', 'CI'],
+                unitFreq: ['Systématiquement', 'Souvent', 'Parfois', 'Rarement'],
+                unitBlockers: ['Manque de temps / pression', 'Rien, j\'en écris assez', 'Code difficile à tester', 'Outils pas maîtrisés', 'Ne voit pas la valeur'],
+                e2eComfort: ['Playwright API', 'Page Object Model', 'Factories (Fishery)', 'Fixtures', 'ADR-015', 'Exécution locale', 'Debugging'],
+                e2eComfortSeries: ['Très confortable', 'Assez confortable', 'Notions de base', 'Pas confortable'],
+                e2eBlockers: ['Priorité / temps', 'Ne comprend pas l\'archi', 'Env local complexe', 'Ne sait pas debugger', 'E2E vs unit pas clair', 'Temps vs valeur perçue', 'Pas de bloqueur'],
+                blockersSeniority: ['Archi incomprise', 'Debug inconnu', 'Temps / priorité', 'E2E vs unit', 'Env local', 'Pas de bloqueur'],
+                blockersSenioritySeries: ['Nouveaux (<6m)', 'Mid (6m-2a)', 'Vétérans (>2a)'],
+                flakyFreq: ['Plusieurs fois/semaine', 'Occasionnellement', 'Presque chaque PR', 'Rarement/jamais'],
+                flakyReaction: ['Reporte à la QA', 'Essaie de comprendre/fixer', 'Re-run CI jusqu\'à vert', 'Rien de particulier', 'Skip/désactive le test'],
+                flakyCauses: ['Timing / waits insuffisants', 'Infra CI instable', 'Données partagées / non isolées', 'Dépendances entre tests', 'Pas sûr'],
+                qaPerception: ['Très positif', 'Positif', 'Distant / peu de contact', 'Pas de visibilité'],
+                qaInteraction: ['À la PR review', 'Quand un test casse', 'Pendant le dev', 'Avant le dev', 'Rarement / pas de contact'],
+                responsibility: ['Devs principalement, QA en support', 'Le dev qui code la feature', 'Responsabilité partagée', 'L\'équipe QA uniquement'],
+                autonomySeniority: ['Nouveaux (<6 mois)', 'Mid-tenure (6m-2a)', 'Vétérans (>2 ans)'],
+                autonomySeries: 'Score moyen /5',
+                claudeSkills: ['Oui, je les utilise', 'Entendu parler, jamais utilisé', 'Première fois que j\'en entends parler'],
+                workshopFormat: ['Live demo', 'Exemples commentés', 'Doc écrite (async)', 'Exercice guidé', 'Pair programming QA'],
+            },
+            en: {
+                tenure: ['< 3 months', '3-6 months', '6 months - 1 year', '1-2 years', '> 2 years'],
+                apps: ['Backoffice', 'API (NestJS)', 'App (frontend)', 'MICE', 'App-host', 'Marketplace', 'App-event', 'Naia', 'AI Organizer', 'Strapi', 'CI'],
+                unitFreq: ['Systematically', 'Often', 'Sometimes', 'Rarely'],
+                unitBlockers: ['Lack of time / pressure', 'Nothing, I write enough', 'Code hard to test', 'Tools not mastered', 'Don\'t see the value'],
+                e2eComfort: ['Playwright API', 'Page Object Model', 'Factories (Fishery)', 'Fixtures', 'ADR-015', 'Running locally', 'Debugging'],
+                e2eComfortSeries: ['Very comfortable', 'Fairly comfortable', 'Basic notions', 'Not comfortable'],
+                e2eBlockers: ['Priority / time', 'Don\'t understand architecture', 'Local env complex', 'Don\'t know how to debug', 'E2E vs unit unclear', 'Time vs perceived value', 'No blocker'],
+                blockersSeniority: ['Architecture unclear', 'Debug unknown', 'Time / priority', 'E2E vs unit', 'Local env', 'No blocker'],
+                blockersSenioritySeries: ['Newcomers (<6m)', 'Mid (6m-2y)', 'Veterans (>2y)'],
+                flakyFreq: ['Several times/week', 'Occasionally', 'Almost every PR', 'Rarely/never'],
+                flakyReaction: ['Report to QA', 'Try to understand/fix', 'Re-run CI until green', 'Nothing in particular', 'Skip/disable the test'],
+                flakyCauses: ['Timing / insufficient waits', 'CI infra instability', 'Shared / non-isolated data', 'Dependencies between tests', 'Not sure'],
+                qaPerception: ['Very positive', 'Positive', 'Distant / little contact', 'No visibility'],
+                qaInteraction: ['At PR review', 'When a test breaks', 'During development', 'Before development', 'Rarely / no contact'],
+                responsibility: ['Devs primarily, QA in support', 'The dev who codes the feature', 'Shared responsibility', 'QA team only'],
+                autonomySeniority: ['Newcomers (<6 months)', 'Mid-tenure (6m-2y)', 'Veterans (>2 years)'],
+                autonomySeries: 'Average score /5',
+                claudeSkills: ['Yes, I use them', 'Heard of them, never used', 'First time hearing about this'],
+                workshopFormat: ['Live demo', 'Commented examples', 'Written docs (async)', 'Guided exercise', 'Pair programming with QA'],
+            }
+        };
+
+        // ===== COLORS =====
+        const COLORS = {
+            blue: '#4361ee', purple: '#7209b7', pink: '#f72585', orange: '#ff9800',
+            green: '#4caf50', teal: '#009688', red: '#ef5350', grey: '#9e9e9e',
+            lightBlue: '#90caf9', lightPurple: '#ce93d8', lightGreen: '#a5d6a7', lightOrange: '#ffcc80'
+        };
+
+        Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        Chart.defaults.font.size = 12;
+        Chart.defaults.plugins.legend.position = 'bottom';
+
+        // ===== CHART INSTANCES =====
+        let charts = {};
+
+        function buildCharts(lang) {
+            const L = chartLabels[lang];
+            Object.values(charts).forEach(c => c.destroy());
+            charts = {};
+
+            // 1. Tenure (28 respondents)
+            charts.tenure = new Chart(document.getElementById('tenureChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: L.tenure,
+                    datasets: [{ data: [7, 9, 3, 4, 5], backgroundColor: [COLORS.lightBlue, COLORS.blue, COLORS.purple, COLORS.pink, COLORS.red] }]
+                },
+                options: { plugins: { legend: { position: 'right', labels: { boxWidth: 12, padding: 8 } } } }
+            });
+
+            // 1b. Apps
+            charts.apps = new Chart(document.getElementById('appsChart'), {
+                type: 'bar',
+                data: {
+                    labels: L.apps,
+                    datasets: [{ data: [17, 16, 10, 7, 5, 4, 4, 4, 2, 1, 1], backgroundColor: COLORS.blue }]
+                },
+                options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+            });
+
+            // 2. Unit test frequency
+            charts.unitFreq = new Chart(document.getElementById('unitTestFreqChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: L.unitFreq,
+                    datasets: [{ data: [9, 14, 1, 3], backgroundColor: [COLORS.green, COLORS.lightGreen, COLORS.orange, COLORS.red] }]
+                },
+                options: { plugins: { legend: { position: 'right', labels: { boxWidth: 12, padding: 8 } } } }
+            });
+
+            // 2b. Unit test blockers
+            charts.unitBlockers = new Chart(document.getElementById('unitTestBlockersChart'), {
+                type: 'bar',
+                data: {
+                    labels: L.unitBlockers,
+                    datasets: [{ data: [8, 9, 4, 1, 1], backgroundColor: [COLORS.orange, COLORS.green, COLORS.red, COLORS.purple, COLORS.grey] }]
+                },
+                options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+            });
+
+            // 3. E2E Comfort (28 respondents)
+            charts.e2eComfort = new Chart(document.getElementById('e2eComfortChart'), {
+                type: 'bar',
+                data: {
+                    labels: L.e2eComfort,
+                    datasets: [
+                        { label: L.e2eComfortSeries[0], data: [3, 2, 2, 1, 1, 5, 4], backgroundColor: '#1b5e20' },
+                        { label: L.e2eComfortSeries[1], data: [9, 4, 5, 5, 4, 8, 7], backgroundColor: '#66bb6a' },
+                        { label: L.e2eComfortSeries[2], data: [10, 12, 10, 11, 12, 9, 9], backgroundColor: '#ffcc80' },
+                        { label: L.e2eComfortSeries[3], data: [6, 10, 11, 11, 11, 6, 8], backgroundColor: '#ef5350' }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } },
+                    scales: { x: { stacked: true, max: 28 }, y: { stacked: true } }
+                }
+            });
+
+            // 4. E2E Blockers
+            charts.e2eBlockers = new Chart(document.getElementById('e2eBlockersChart'), {
+                type: 'bar',
+                data: {
+                    labels: L.e2eBlockers,
+                    datasets: [{ data: [7, 5, 4, 3, 3, 3, 5], backgroundColor: [COLORS.orange, COLORS.red, COLORS.blue, COLORS.pink, COLORS.purple, COLORS.grey, COLORS.green] }]
+                },
+                options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+            });
+
+            // 4b. Blockers by seniority
+            charts.blockersSeniority = new Chart(document.getElementById('blockersBySeniorityChart'), {
+                type: 'bar',
+                data: {
+                    labels: L.blockersSeniority,
+                    datasets: [
+                        { label: L.blockersSenioritySeries[0], data: [3, 3, 2, 2, 3, 2], backgroundColor: COLORS.lightBlue },
+                        { label: L.blockersSenioritySeries[1], data: [2, 0, 4, 1, 1, 2], backgroundColor: COLORS.purple },
+                        { label: L.blockersSenioritySeries[2], data: [0, 0, 1, 0, 0, 1], backgroundColor: COLORS.green }
+                    ]
+                },
+                options: { indexAxis: 'y', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } }, scales: { x: { beginAtZero: true } } }
+            });
+
+            // 5. Flaky frequency
+            charts.flakyFreq = new Chart(document.getElementById('flakyFreqChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: L.flakyFreq,
+                    datasets: [{ data: [13, 9, 1, 2], backgroundColor: [COLORS.red, COLORS.orange, COLORS.pink, COLORS.green] }]
+                },
+                options: { plugins: { legend: { position: 'right', labels: { boxWidth: 12, padding: 8 } } } }
+            });
+
+            // 5b. Flaky reaction
+            charts.flakyReaction = new Chart(document.getElementById('flakyReactionChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: L.flakyReaction,
+                    datasets: [{ data: [16, 3, 2, 2, 1], backgroundColor: [COLORS.orange, COLORS.green, COLORS.red, COLORS.grey, COLORS.pink] }]
+                },
+                options: { plugins: { legend: { position: 'right', labels: { boxWidth: 12, padding: 8 } } } }
+            });
+
+            // 5c. Flaky causes
+            charts.flakyCauses = new Chart(document.getElementById('flakyCausesChart'), {
+                type: 'bar',
+                data: {
+                    labels: L.flakyCauses,
+                    datasets: [{ data: [16, 13, 12, 7, 5], backgroundColor: [COLORS.red, COLORS.orange, COLORS.purple, COLORS.blue, COLORS.grey] }]
+                },
+                options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+            });
+
+            // 6. QA Perception
+            charts.qaPerception = new Chart(document.getElementById('qaPerceptionChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: L.qaPerception,
+                    datasets: [{ data: [10, 9, 6, 3], backgroundColor: [COLORS.green, COLORS.lightGreen, COLORS.orange, COLORS.grey] }]
+                },
+                options: { plugins: { legend: { position: 'right', labels: { boxWidth: 12, padding: 8 } } } }
+            });
+
+            // 6b. QA Interaction
+            charts.qaInteraction = new Chart(document.getElementById('qaInteractionChart'), {
+                type: 'bar',
+                data: {
+                    labels: L.qaInteraction,
+                    datasets: [{ data: [15, 14, 9, 5, 6], backgroundColor: [COLORS.blue, COLORS.orange, COLORS.purple, COLORS.green, COLORS.grey] }]
+                },
+                options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+            });
+
+            // 7. Responsibility
+            charts.responsibility = new Chart(document.getElementById('responsibilityChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: L.responsibility,
+                    datasets: [{ data: [12, 5, 8, 2], backgroundColor: [COLORS.blue, COLORS.teal, COLORS.purple, COLORS.orange] }]
+                },
+                options: { plugins: { legend: { position: 'right', labels: { boxWidth: 12, padding: 8 } } } }
+            });
+
+            // 7b. Autonomy by seniority
+            charts.autonomy = new Chart(document.getElementById('autonomyChart'), {
+                type: 'bar',
+                data: {
+                    labels: L.autonomySeniority,
+                    datasets: [{ label: L.autonomySeries, data: [3.1, 3.7, 3.6], backgroundColor: [COLORS.lightBlue, COLORS.purple, COLORS.green] }]
+                },
+                options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 5 } } }
+            });
+
+            // 8. Claude Skills
+            charts.claudeSkills = new Chart(document.getElementById('claudeSkillsChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: L.claudeSkills,
+                    datasets: [{ data: [8, 10, 7], backgroundColor: [COLORS.green, COLORS.orange, COLORS.red] }]
+                },
+                options: { plugins: { legend: { position: 'right', labels: { boxWidth: 12, padding: 8 } } } }
+            });
+
+            // 8b. Workshop format
+            charts.workshopFormat = new Chart(document.getElementById('workshopFormatChart'), {
+                type: 'bar',
+                data: {
+                    labels: L.workshopFormat,
+                    datasets: [{ data: [18, 17, 13, 5, 4], backgroundColor: [COLORS.blue, COLORS.purple, COLORS.teal, COLORS.orange, COLORS.pink] }]
+                },
+                options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+            });
+        }
+
+        // ===== RENDER RECOMMENDATIONS =====
+        function renderRecommendations(lang) {
+            const recs = recommendations[lang];
+            const container = document.getElementById('rec-suggestions');
+            container.innerHTML = recs.suggestions.map(r =>
+                `<div class="rec-item">${r.text}<div class="target">${r.target}</div></div>`
+            ).join('');
+        }
+
+        // ===== LANGUAGE SWITCH =====
+        let currentLang = 'fr';
+
+        function setLang(lang) {
+            currentLang = lang;
+            document.getElementById('btn-fr').classList.toggle('active', lang === 'fr');
+            document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+            document.documentElement.lang = lang;
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[lang][key] !== undefined) {
+                    el.innerHTML = i18n[lang][key];
+                }
+            });
+
+            buildCharts(lang);
+            renderRecommendations(lang);
+        }
+
+        // ===== INIT =====
+        setLang('fr');
+    </script>
+</body>
+</html>
